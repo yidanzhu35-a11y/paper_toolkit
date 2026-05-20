@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F7F5F0;--surface:#FFFFFF;--border:rgba(0,0,0,0.1);--border-med:rgba(0,0,0,0.18);
+  --text-primary:#1A1915;--text-secondary:#6B6860;--text-hint:#9A9890;
+  --accent:#2C2C2A;--accent-warm:#8B5E3C;--highlight:#F0EBE0;--tag-bg:#EDE9DF;
+  --success:#3B6D11;--success-bg:#EAF3DE;
+  --mark-color:#FDE68A;--mark-hover:#FBC747;
+  --font-serif:'Lora',Georgia,serif;--font-mono:'DM Mono',monospace;
+  --radius:6px;--radius-lg:12px;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#1A1915;--surface:#242320;--border:rgba(255,255,255,0.08);--border-med:rgba(255,255,255,0.15);
+  --text-primary:#F0EDE8;--text-secondary:#A09D98;--text-hint:#6B6860;
+  --accent:#E8E4DC;--accent-warm:#C99B6E;--highlight:#2C2A25;--tag-bg:#2E2B25;
+  --mark-color:#8B6914;--mark-hover:#A07820;
+}}
+html{font-size:15px}
+body{font-family:var(--font-serif);background:var(--bg);color:var(--text-primary);min-height:100vh;line-height:1.7}
+.app{display:flex;min-height:100vh}
+.sidebar{width:220px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);padding:2rem 0;position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column}
+.sidebar-logo{padding:0 1.5rem 2rem;border-bottom:1px solid var(--border)}
+.sidebar-logo h1{font-family:var(--font-serif);font-size:1rem;font-weight:500;color:var(--text-primary);line-height:1.4;font-style:italic}
+.sidebar-logo p{font-size:.72rem;color:var(--text-secondary);margin-top:3px;font-family:var(--font-mono)}
+.nav-section{padding:1.2rem 0 .5rem 1.5rem;font-size:.65rem;font-family:var(--font-mono);color:var(--text-hint);letter-spacing:.08em;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:10px;padding:.55rem 1.5rem;cursor:pointer;transition:background .15s;font-family:var(--font-serif);font-size:.88rem;color:var(--text-secondary);border-left:2px solid transparent}
+.nav-item:hover{background:var(--highlight);color:var(--text-primary)}
+.nav-item.active{background:var(--highlight);color:var(--text-primary);border-left-color:var(--accent-warm);font-weight:500}
+.nav-item .num{font-family:var(--font-mono);font-size:.7rem;color:var(--text-hint);margin-left:auto}
+.sidebar-footer{margin-top:auto;padding:1rem 1.5rem;border-top:1px solid var(--border)}
+.api-status{font-family:var(--font-mono);font-size:.68rem;color:var(--text-hint);display:flex;align-items:center;gap:6px;cursor:pointer}
+.api-status:hover{color:var(--text-secondary)}
+.api-status .dot{width:6px;height:6px;border-radius:50%;background:#888;flex-shrink:0}
+.api-status .dot.ok{background:var(--success)}
+.main{flex:1;padding:3rem 3.5rem;max-width:900px}
+.page-header{margin-bottom:2.5rem;padding-bottom:1.5rem;border-bottom:1px solid var(--border)}
+.page-title{font-family:var(--font-serif);font-size:1.6rem;font-weight:500;margin-bottom:.3rem}
+.page-desc{font-size:.85rem;color:var(--text-secondary);font-style:italic}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.8rem;margin-bottom:1.5rem}
+.card-label{font-family:var(--font-mono);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--text-hint);margin-bottom:.8rem}
+label{display:block;font-size:.8rem;color:var(--text-secondary);margin-bottom:.4rem;font-family:var(--font-mono)}
+input[type=text],input[type=password],textarea{width:100%;background:var(--bg);border:1px solid var(--border-med);border-radius:var(--radius);padding:.6rem .9rem;font-family:var(--font-mono);font-size:.82rem;color:var(--text-primary);outline:none;transition:border-color .15s;resize:vertical}
+input:focus,textarea:focus{border-color:var(--accent-warm)}
+.field{margin-bottom:1.2rem}
+.btn{font-family:var(--font-mono);font-size:.78rem;padding:.55rem 1.2rem;border-radius:var(--radius);border:1px solid var(--border-med);background:var(--surface);color:var(--text-primary);cursor:pointer;transition:all .15s}
+.btn:hover{background:var(--highlight);border-color:var(--accent-warm)}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.btn-primary:hover{opacity:.85;background:var(--accent)}
+.btn-sm{padding:.35rem .8rem;font-size:.72rem}
+.btn-warn{background:#8B5E3C;color:#fff;border-color:#8B5E3C}
+.btn-warn:hover{opacity:.85;background:#8B5E3C}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1rem}
+.chip{font-family:var(--font-mono);font-size:.72rem;padding:.3rem .75rem;border-radius:20px;border:1px solid var(--border-med);background:var(--surface);color:var(--text-secondary);cursor:pointer;transition:all .15s}
+.chip:hover{border-color:var(--accent-warm);color:var(--text-primary)}
+.chip.selected{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid var(--border-med);border-top-color:var(--accent-warm);border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.alert{padding:.75rem 1rem;border-radius:var(--radius);font-size:.82rem;margin-bottom:1rem;font-family:var(--font-mono)}
+.alert-warn{background:#FFF8EC;border:1px solid #EDCF8A;color:#7A5010}
+.alert-ok{background:var(--success-bg);border:1px solid #9AC96A;color:var(--success)}
+@media(prefers-color-scheme:dark){
+  .alert-warn{background:#2E2510;border-color:#6B5020;color:#D4A855}
+  .alert-ok{background:#1A2E10;border-color:#3B6020;color:#8DC85A}
+}
+.row{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.row-end{display:flex;gap:8px;justify-content:flex-end;margin-top:.8rem}
+.ref-item{background:var(--highlight);border:1px solid var(--border);border-radius:var(--radius);padding:.7rem 1rem;margin-bottom:.6rem;display:flex;gap:10px;align-items:flex-start}
+.ref-num{font-family:var(--font-mono);font-size:.68rem;color:var(--text-hint);flex-shrink:0;padding-top:3px;min-width:20px}
+.ref-text{flex:1;font-family:var(--font-mono);font-size:.75rem;color:var(--text-secondary);line-height:1.5}
+.ref-del{cursor:pointer;color:var(--text-hint);font-size:1rem;border:none;background:none;flex-shrink:0}
+.ref-del:hover{color:#A32D2D}
+.panel{display:none}.panel.active{display:block}
+.divider{border:none;border-top:1px solid var(--border);margin:1.5rem 0}
+.copy-btn{font-family:var(--font-mono);font-size:.68rem;color:var(--text-hint);background:none;border:none;cursor:pointer;padding:2px 6px;border-radius:4px;transition:all .15s}
+.copy-btn:hover{color:var(--text-primary);background:var(--tag-bg)}
+.preset-tag{font-family:var(--font-mono);font-size:.68rem;padding:3px 10px;border:1px solid var(--border-med);border-radius:20px;cursor:pointer;color:var(--text-secondary);background:var(--surface);transition:all .15s;display:inline-block;margin:0 4px 4px 0}
+.preset-tag:hover{border-color:var(--accent-warm);color:var(--text-primary)}
+textarea{min-height:80px}
+.auto-grow{overflow:hidden;resize:none;line-height:1.65}
+.helper{font-size:.72rem;color:var(--text-hint);font-family:var(--font-mono);margin-top:4px}
+.output-box{background:var(--highlight);border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.1rem;font-size:.88rem;color:var(--text-primary);line-height:1.8;min-height:120px;white-space:pre-wrap;font-family:var(--font-serif)}
+.output-placeholder{color:var(--text-hint);font-style:italic;font-size:.83rem}
+
+/* keyword output */
+.kw-section{margin-bottom:1.2rem}
+.kw-section-title{font-family:var(--font-mono);font-size:.68rem;color:var(--text-hint);letter-spacing:.06em;text-transform:uppercase;margin-bottom:.5rem}
+.kw-tags{display:flex;flex-wrap:wrap;gap:6px}
+.kw-tag{background:var(--tag-bg);color:var(--text-primary);border:1px solid var(--border-med);border-radius:4px;padding:5px 12px;font-family:var(--font-mono);font-size:.78rem;cursor:pointer;transition:all .15s;user-select:none}
+.kw-tag:hover{border-color:var(--accent-warm);background:var(--highlight)}
+.kw-tag:active{transform:scale(.97)}
+.kw-copy-hint{font-size:.7rem;color:var(--text-hint);font-family:var(--font-mono);margin-top:.5rem}
+
+/* outline tree */
+.tree-wrap{padding:.5rem 0}
+.tree-node{position:relative;margin-bottom:.5rem}
+.tree-node-row{display:flex;align-items:flex-start;gap:8px;padding:.7rem .9rem;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);transition:all .15s;cursor:grab}
+.tree-node-row:hover{border-color:var(--border-med)}
+.tree-node-row.dragging{opacity:.4}
+.tree-node-row.drag-over{border-color:var(--accent-warm);background:var(--highlight)}
+.drag-handle{color:var(--text-hint);font-size:.9rem;padding-top:2px;flex-shrink:0;font-family:var(--font-mono)}
+.node-content{flex:1;min-width:0}
+.node-title-wrap{display:flex;align-items:center;gap:8px;margin-bottom:3px}
+.node-badge{font-family:var(--font-mono);font-size:.62rem;background:var(--tag-bg);color:var(--text-hint);padding:2px 7px;border-radius:3px;flex-shrink:0}
+.node-title{font-size:.9rem;font-weight:500;color:var(--text-primary);font-family:var(--font-serif);outline:none;border:none;background:transparent;width:100%;padding:0}
+.node-title:focus{color:var(--accent-warm)}
+.node-desc{font-size:.78rem;color:var(--text-secondary);font-family:var(--font-mono);line-height:1.5;outline:none;border:none;background:transparent;width:100%;resize:none;padding:0;min-height:1.2em}
+.node-desc:focus{color:var(--text-primary)}
+.node-words{font-family:var(--font-mono);font-size:.68rem;color:var(--text-hint);flex-shrink:0;padding-top:2px;white-space:nowrap}
+.tree-children{margin-left:1.8rem;padding-left:1rem;border-left:1px dashed var(--border-med);margin-top:.4rem}
+.tree-loading{display:flex;align-items:center;gap:8px;padding:1.5rem;color:var(--text-hint);font-family:var(--font-mono);font-size:.8rem}
+.outline-actions{display:flex;gap:8px;margin-bottom:1rem;align-items:center}
+
+/* ── DeAI highlight editor ── */
+.deai-layout{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
+.col-label{font-family:var(--font-mono);font-size:.68rem;color:var(--text-hint);letter-spacing:.06em;margin-bottom:.6rem;display:flex;align-items:center;gap:8px}
+.col-label-right{justify-content:space-between}
+
+/* toolbar that floats above the editor */
+.editor-toolbar{
+  display:flex;align-items:center;gap:6px;
+  padding:.5rem .7rem;
+  background:var(--surface);
+  border:1px solid var(--border-med);
+  border-radius:var(--radius);
+  margin-bottom:.5rem;
+  flex-wrap:wrap;
+}
+.toolbar-hint{font-family:var(--font-mono);font-size:.68rem;color:var(--text-hint);flex:1}
+
+/* the contenteditable paste area */
+.text-editor{
+  min-height:240px;
+  max-height:400px;
+  overflow-y:auto;
+  background:var(--bg);
+  border:1px solid var(--border-med);
+  border-radius:var(--radius);
+  padding:.8rem 1rem;
+  font-family:var(--font-serif);
+  font-size:.9rem;
+  line-height:1.9;
+  color:var(--text-primary);
+  outline:none;
+  white-space:pre-wrap;
+  word-break:break-word;
+  cursor:text;
+  transition:border-color .15s;
+}
+.text-editor:focus{border-color:var(--accent-warm)}
+.text-editor:empty::before{
+  content:attr(data-placeholder);
+  color:var(--text-hint);
+  font-style:italic;
+  pointer-events:none;
+}
+.text-editor mark{
+  background:var(--mark-color);
+  border-radius:3px;
+  padding:1px 2px;
+  cursor:pointer;
+  transition:background .15s;
+  color:inherit;
+}
+.text-editor mark:hover{background:var(--mark-hover)}
+
+/* highlight count badge */
+.hl-count{
+  font-family:var(--font-mono);font-size:.68rem;
+  background:var(--mark-color);color:#7A5010;
+  padding:2px 8px;border-radius:20px;
+  display:none;
+}
+.hl-count.visible{display:inline-block}
+
+/* output side */
+.deai-output-wrap{display:flex;flex-direction:column;gap:.5rem}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <h1>文科生写作<br>工具箱</h1>
+    <p>Academic Writing Kit</p>
+  </div>
+  <div class="nav-section">流程</div>
+  <div class="nav-item" onclick="showPanel('lit')" id="nav-lit">找文献 <span class="num">01</span></div>
+  <div class="nav-item" onclick="showPanel('outline')" id="nav-outline">搭结构 <span class="num">02</span></div>
+  <div class="nav-item" onclick="showPanel('merge')" id="nav-merge">整合段落 <span class="num">03</span></div>
+  <div class="nav-section">打磨</div>
+  <div class="nav-item" onclick="showPanel('deai')" id="nav-deai">降AI味 <span class="num">04</span></div>
+  <div class="nav-item" onclick="showPanel('polish')" id="nav-polish">学术润色 <span class="num">05</span></div>
+  <div class="sidebar-footer">
+    <div class="api-status" onclick="showPanel('api')" id="api-status-indicator">
+      <span class="dot" id="api-dot"></span><span id="api-label">配置 API Key</span>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+
+<!-- API -->
+<div id="api-panel" class="panel">
+  <div class="page-header">
+    <div class="page-title">API 配置</div>
+    <div class="page-desc">Key 仅存储在你的浏览器本地，不经过任何服务器。</div>
+  </div>
+  <div class="card">
+    <div class="field">
+      <label>Base URL</label>
+      <div style="margin-bottom:.5rem">
+        <span class="preset-tag" onclick="setBaseUrl('https://api.anthropic.com/v1')">Anthropic</span>
+        <span class="preset-tag" onclick="setBaseUrl('https://api.openai.com/v1')">OpenAI</span>
+        <span class="preset-tag" onclick="setBaseUrl('https://api.deepseek.com/v1')">DeepSeek</span>
+      </div>
+      <input type="text" id="api-base-url" placeholder="https://api.deepseek.com/v1">
+    </div>
+    <div class="field">
+      <label>API Key</label>
+      <input type="password" id="api-key-input" placeholder="sk-...">
+    </div>
+    <div class="field">
+      <label>模型名称</label>
+      <div style="margin-bottom:.5rem">
+        <span class="preset-tag" onclick="setModel('deepseek-chat')">deepseek-chat</span>
+        <span class="preset-tag" onclick="setModel('gpt-4o')">gpt-4o</span>
+        <span class="preset-tag" onclick="setModel('claude-sonnet-4-5')">claude-sonnet-4-5</span>
+      </div>
+      <input type="text" id="api-model-input" placeholder="deepseek-chat">
+    </div>
+    <div class="row-end"><button class="btn btn-primary" onclick="saveApiConfig()">保存配置</button></div>
+    <div id="api-save-msg" style="margin-top:.8rem"></div>
+  </div>
+  <div class="card" style="border-style:dashed">
+    <div class="card-label">说明</div>
+    <div style="font-size:.83rem;color:var(--text-secondary);line-height:1.9">
+      工具箱直接从你的浏览器向 API 发送请求。Key 存在 localStorage，请不要在公共电脑上使用。<br><br>
+      注意：Kimi 等部分国内 API 不支持浏览器直接调用（CORS 限制），推荐使用 DeepSeek 或 OpenAI。
+    </div>
+  </div>
+</div>
+
+<!-- 01 找文献 -->
+<div id="lit-panel" class="panel">
+  <div class="page-header">
+    <div class="page-title">找文献</div>
+    <div class="page-desc">输入论文题目或段落意图，AI 直接给你可复制的检索词。</div>
+  </div>
+  <div class="card">
+    <div class="field">
+      <label>论文题目 / 段落意图</label>
+      <textarea id="lit-input" placeholder="例：社交媒体对大学生心理健康的影响" rows="3"></textarea>
+    </div>
+    <div class="row-end"><button class="btn btn-primary" onclick="runLit()">生成检索词 →</button></div>
+  </div>
+  <div id="lit-output" style="display:none" class="card">
+    <div id="lit-result-tree"></div>
+  </div>
+</div>
+
+<!-- 02 搭结构 -->
+<div id="outline-panel" class="panel">
+  <div class="page-header">
+    <div class="page-title">搭结构</div>
+    <div class="page-desc">生成可拖拽编辑的论文大纲节点树。</div>
+  </div>
+  <div class="card">
+    <div class="row" style="gap:1rem">
+      <div class="field" style="flex:2"><label>论文题目</label><input type="text" id="outline-title" placeholder="例：论短视频平台的信息茧房效应"></div>
+      <div class="field" style="flex:1"><label>总字数</label><input type="text" id="outline-words" placeholder="5000"></div>
+    </div>
+    <div class="field"><label>学科背景（选填）</label><input type="text" id="outline-course" placeholder="例：传播学、社会学…"></div>
+    <div class="field">
+      <label>写作想法 / 修改反馈</label>
+      <textarea id="outline-brief" class="auto-grow" placeholder="例：我想重点写短视频推荐算法如何让用户越来越只看见相似观点；希望大纲里有一个现实案例，也要保留反方观点。生成后也可以继续在这里写：第二部分太泛、案例想换成小红书…" rows="3"></textarea>
+      <div class="helper">先写你的大概想法；大纲生成后，继续补充反馈再点击按钮即可迭代。</div>
+    </div>
+    <div class="field">
+      <label>风格偏好</label>
+      <div class="chips" id="outline-style">
+        <span class="chip selected" onclick="singleChip(this,'outline-style')">平衡论证</span>
+        <span class="chip" onclick="singleChip(this,'outline-style')">旗帜鲜明立场</span>
+        <span class="chip" onclick="singleChip(this,'outline-style')">综述型</span>
+        <span class="chip" onclick="singleChip(this,'outline-style')">案例导向</span>
+      </div>
+    </div>
+    <div class="row-end"><button class="btn btn-primary" id="outline-run-btn" onclick="runOutline()">生成大纲 →</button></div>
+  </div>
+  <div id="outline-output" style="display:none" class="card">
+    <div class="outline-actions">
+      <div class="card-label" style="margin:0;flex:1">大纲节点 <span style="color:var(--text-hint);font-size:.65rem">· 可拖拽排序 / 点击直接编辑</span></div>
+      <button class="btn btn-sm" onclick="copyOutlineText()">复制大纲文本</button>
+    </div>
+    <div id="outline-tree" class="tree-wrap"></div>
+  </div>
+</div>
+
+<!-- 03 整合段落 -->
+<div id="merge-panel" class="panel">
+  <div class="page-header">
+    <div class="page-title">整合段落</div>
+    <div class="page-desc">把可引用的文献段落粘进来，告诉 AI 你想表达什么。</div>
+  </div>
+  <div class="card">
+    <div class="card-label">参考文段</div>
+    <div id="ref-list"></div>
+    <div class="row" style="margin-top:.5rem">
+      <textarea id="ref-input" placeholder="粘贴一段文献原文…" rows="3" style="flex:1"></textarea>
+    </div>
+    <div class="row-end"><button class="btn btn-sm" onclick="addRef()">+ 加入</button></div>
+  </div>
+  <div class="card">
+    <div class="field">
+      <label>整合模式</label>
+      <div class="chips" id="merge-mode-chips">
+        <span class="chip selected" onclick="singleChip(this,'merge-mode-chips')">用这些支撑一个论点</span>
+        <span class="chip" onclick="singleChip(this,'merge-mode-chips')">对比多个观点</span>
+        <span class="chip" onclick="singleChip(this,'merge-mode-chips')">归纳总结</span>
+        <span class="chip" onclick="singleChip(this,'merge-mode-chips')">递进论证</span>
+      </div>
+    </div>
+    <div class="field">
+      <label>你想表达的核心意思</label>
+      <textarea id="merge-intent" placeholder="例：我想用这几段说明，算法推荐在提升匹配度的同时强化了信息茧房效应。" rows="3"></textarea>
+    </div>
+    <div class="row-end"><button class="btn btn-primary" onclick="runMerge()">整合 →</button></div>
+  </div>
+  <div id="merge-output" style="display:none" class="card">
+    <div class="card-label">整合结果 <button class="copy-btn" onclick="copyEl('merge-result-text')">复制</button></div>
+    <div class="output-box" id="merge-result-text"></div>
+  </div>
+</div>
+
+<!-- 04 降AI味 -->
+<div id="deai-panel" class="panel">
+  <div class="page-header">
+    <div class="page-title">降 AI 味</div>
+    <div class="page-desc">粘贴文本，框选你觉得有 AI 味的部分高亮标注，或让 AI 自动扫描；确认后一键重写。</div>
+  </div>
+
+  <div class="card">
+    <div class="deai-layout">
+
+      <!-- 左：编辑区 -->
+      <div>
+        <div class="col-label">
+          原文
+          <span class="hl-count" id="hl-count">0 处标注</span>
+        </div>
+
+        <!-- toolbar -->
+        <div class="editor-toolbar">
+          <span class="toolbar-hint">框选文字后点「标注」</span>
+          <button class="btn btn-sm" onclick="highlightSelection()" title="把选中的文字标为黄色">✦ 标注选中</button>
+          <button class="btn btn-sm" onclick="clearAllMarks()" title="清除所有高亮">清除全部</button>
+          <button class="btn btn-sm" onclick="scanAI()" title="让AI自动找出有AI味的句子">AI 自动扫描</button>
+        </div>
+
+        <div
+          id="deai-editor"
+          class="text-editor"
+          contenteditable="true"
+          data-placeholder="把段落粘贴到这里，然后框选有 AI 味的部分点「标注选中」，或直接点「AI 自动扫描」…"
+          spellcheck="false"
+        ></div>
+        <div class="helper" style="margin-top:.5rem">点击已标注的文字可取消高亮</div>
+      </div>
+
+      <!-- 右：重写结果 -->
+      <div class="deai-output-wrap">
+        <div class="col-label col-label-right">
+          重写结果
+          <button class="copy-btn" onclick="copyEl('deai-output')">复制</button>
+        </div>
+        <div class="output-box" id="deai-output" style="min-height:240px;flex:1">
+          <span class="output-placeholder">确认标注后点「重写」…</span>
+        </div>
+      </div>
+
+    </div>
+
+    <hr class="divider">
+
+    <div class="row" style="align-items:center;gap:1.2rem;flex-wrap:wrap">
+      <div style="flex:1;min-width:200px">
+        <label>重写风格</label>
+        <div class="chips" id="deai-style" style="margin-bottom:0">
+          <span class="chip selected" onclick="singleChip(this,'deai-style')">保留学术腔，更自然</span>
+          <span class="chip" onclick="singleChip(this,'deai-style')">更口语化一点</span>
+          <span class="chip" onclick="singleChip(this,'deai-style')">增加第一人称视角</span>
+        </div>
+      </div>
+      <button class="btn btn-primary" style="align-self:flex-end" onclick="runDeAI()">重写标注部分 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- 05 学术润色 -->
+<div id="polish-panel" class="panel">
+  <div class="page-header">
+    <div class="page-title">学术润色</div>
+    <div class="page-desc">把自己写的粗糙段落提升到论文水准，不是降AI味。</div>
+  </div>
+  <div class="card">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin-bottom:1rem">
+      <div>
+        <div class="col-label">原文（你自己写的）</div>
+        <textarea id="polish-input" placeholder="哪怕写得很粗糙都没关系…" rows="10"></textarea>
+      </div>
+      <div>
+        <div class="col-label col-label-right" style="display:flex;justify-content:space-between">
+          润色结果<button class="copy-btn" onclick="copyEl('polish-output')">复制</button>
+        </div>
+        <div class="output-box" id="polish-output" style="min-height:220px"><span class="output-placeholder">润色后在这里显示…</span></div>
+      </div>
+    </div>
+    <hr class="divider">
+    <div class="field">
+      <label>侧重点</label>
+      <div class="chips" id="polish-focus">
+        <span class="chip selected" onclick="toggleChip(this)">逻辑连贯</span>
+        <span class="chip" onclick="toggleChip(this)">学术用词</span>
+        <span class="chip" onclick="toggleChip(this)">句式多样化</span>
+        <span class="chip" onclick="toggleChip(this)">减少口语</span>
+      </div>
+    </div>
+    <div class="field"><label>学科风格（选填）</label><input type="text" id="polish-discipline" placeholder="例：社会学、文学批评…"></div>
+    <div class="row-end"><button class="btn btn-primary" onclick="runPolish()">润色 →</button></div>
+  </div>
+</div>
+
+</main>
+</div>
+
+<script>
+/* ── utils ── */
+const refs=[];let outlineData=[];let dragSrc=null,dragSrcParent=null,dragSrcIdx=null;
+function showPanel(n){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));
+  document.getElementById(n+'-panel').classList.add('active');
+  const nav=document.getElementById('nav-'+n);if(nav)nav.classList.add('active');
+}
+function setBaseUrl(u){document.getElementById('api-base-url').value=u}
+function setModel(m){document.getElementById('api-model-input').value=m}
+function saveApiConfig(){
+  const key=document.getElementById('api-key-input').value.trim();
+  const base=document.getElementById('api-base-url').value.trim();
+  const model=document.getElementById('api-model-input').value.trim();
+  if(!key||!base||!model){document.getElementById('api-save-msg').innerHTML='<div class="alert alert-warn">请填写所有字段</div>';return}
+  localStorage.setItem('wk_api_key',key);localStorage.setItem('wk_base_url',base);localStorage.setItem('wk_model',model);
+  document.getElementById('api-save-msg').innerHTML='<div class="alert alert-ok">已保存到本地</div>';
+  updateApiStatus();
+}
+function updateApiStatus(){
+  const key=localStorage.getItem('wk_api_key');
+  document.getElementById('api-dot').classList.toggle('ok',!!key);
+  document.getElementById('api-label').textContent=key?(localStorage.getItem('wk_model')||'API 已配置'):'配置 API Key';
+}
+function loadApiConfig(){
+  const key=localStorage.getItem('wk_api_key'),base=localStorage.getItem('wk_base_url'),model=localStorage.getItem('wk_model');
+  if(key)document.getElementById('api-key-input').value=key;
+  if(base)document.getElementById('api-base-url').value=base;
+  if(model)document.getElementById('api-model-input').value=model;
+  updateApiStatus();
+}
+function toggleChip(el){el.classList.toggle('selected')}
+function singleChip(el,gid){
+  const g=document.getElementById(gid);
+  (g?g:el.closest('.chips')).querySelectorAll('.chip').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function getSelectedChips(id){return[...document.getElementById(id).querySelectorAll('.chip.selected')].map(c=>c.textContent.trim())}
+function copyEl(id){navigator.clipboard.writeText(document.getElementById(id).textContent)}
+function autoResizeTextarea(el){
+  el.style.height='auto';
+  el.style.height=el.scrollHeight+'px';
+}
+function setupAutoGrowTextareas(){
+  document.querySelectorAll('textarea.auto-grow').forEach(el=>{
+    autoResizeTextarea(el);
+    el.addEventListener('input',()=>autoResizeTextarea(el));
+  });
+}
+
+/* ── API calls ── */
+async function callAI(sys,user,outEl,msg){
+  const key=localStorage.getItem('wk_api_key'),base=localStorage.getItem('wk_base_url')||'https://api.deepseek.com/v1',model=localStorage.getItem('wk_model')||'deepseek-chat';
+  if(!key){outEl.innerHTML='<span style="color:#A32D2D;font-family:var(--font-mono);font-size:.8rem">请先配置 API Key（左下角）</span>';return}
+  outEl.innerHTML=`<span class="spinner"></span><span style="color:var(--text-hint);font-family:var(--font-mono);font-size:.8rem">${msg||'生成中…'}</span>`;
+  try{
+    const res=await fetch(base+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key,'anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model,messages:[{role:'system',content:sys},{role:'user',content:user}],max_tokens:2000,stream:true})});
+    if(!res.ok){const e=await res.json().catch(()=>({}));outEl.innerHTML=`<span style="color:#A32D2D;font-family:var(--font-mono);font-size:.8rem">API 错误：${e.error?.message||res.status}</span>`;return}
+    outEl.textContent='';
+    const reader=res.body.getReader(),dec=new TextDecoder();let buf='';
+    while(true){
+      const{done,value}=await reader.read();if(done)break;
+      buf+=dec.decode(value,{stream:true});
+      const lines=buf.split('\n');buf=lines.pop();
+      for(const line of lines){if(!line.startsWith('data: '))continue;const d=line.slice(6).trim();if(d==='[DONE]')continue;try{outEl.textContent+=JSON.parse(d).choices?.[0]?.delta?.content||''}catch{}}
+    }
+  }catch(e){outEl.innerHTML=`<span style="color:#A32D2D;font-family:var(--font-mono);font-size:.8rem">请求失败：${e.message}</span>`}
+}
+async function callAIJson(sys,user){
+  const key=localStorage.getItem('wk_api_key'),base=localStorage.getItem('wk_base_url')||'https://api.deepseek.com/v1',model=localStorage.getItem('wk_model')||'deepseek-chat';
+  if(!key)return null;
+  const res=await fetch(base+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key,'anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model,messages:[{role:'system',content:sys},{role:'user',content:user}],max_tokens:2000})});
+  const data=await res.json();
+  try{return JSON.parse(data.choices[0].message.content.replace(/```json|```/g,'').trim())}catch{return null}
+}
+
+/* ── 01 找文献 ── */
+async function runLit(){
+  const input=document.getElementById('lit-input').value.trim();if(!input)return;
+  const key=localStorage.getItem('wk_api_key');if(!key){alert('请先配置 API Key');return}
+  const out=document.getElementById('lit-output'),tree=document.getElementById('lit-result-tree');
+  out.style.display='block';tree.innerHTML='<div class="tree-loading"><span class="spinner"></span>生成检索词中…</div>';
+  const sys=`你是学术文献检索专家。只返回JSON，不要任何解释或markdown代码块。JSON结构：{"zh_keywords":[{"group":"组合名","terms":["词1","词2"]}],"en_keywords":[{"group":"group name","terms":["term1","term2"]}],"authors":["作者1"],"journals":["期刊1"]}。zh_keywords和en_keywords各3-4个组合，每组2-3个词，authors和journals各2-3条。`;
+  const result=await callAIJson(sys,`论文题目/段落意图：${input}`);
+  if(!result){tree.innerHTML='<div style="color:#A32D2D;font-family:var(--font-mono);font-size:.8rem;padding:.5rem">解析失败，请重试</div>';return}
+  let html='';
+  const sec=(title,items,isGroup)=>{
+    if(!items?.length)return'';
+    let s=`<div class="kw-section"><div class="kw-section-title">${title}</div>`;
+    if(isGroup){s+=`<div style="display:flex;flex-direction:column;gap:8px">`;items.forEach(g=>{s+=`<div><div style="font-size:.7rem;color:var(--text-hint);font-family:var(--font-mono);margin-bottom:4px">${g.group||''}</div><div class="kw-tags">`;g.terms.forEach(t=>{s+=`<span class="kw-tag" onclick="copyTag(this,'${t.replace(/'/g,"\\'")}')">「${t}」</span>`});s+=`</div></div>`});s+=`</div>`;}
+    else{s+=`<div class="kw-tags">`;items.forEach(t=>{s+=`<span class="kw-tag" onclick="copyTag(this,'${t.replace(/'/g,"\\'")}')">「${t}」</span>`});s+=`</div>`;}
+    s+=`<div class="kw-copy-hint">点击词条复制</div></div>`;return s;
+  };
+  html+=sec('中文检索词组合',result.zh_keywords,true)+sec('英文检索词组合',result.en_keywords,true)+sec('推荐学者',result.authors,false)+sec('推荐期刊方向',result.journals,false);
+  tree.innerHTML=html;
+}
+function copyTag(el,text){
+  navigator.clipboard.writeText(text).then(()=>{const o=el.textContent;el.textContent='✓ 已复制';el.style.borderColor='var(--success)';el.style.color='var(--success)';setTimeout(()=>{el.textContent=o;el.style.borderColor='';el.style.color=''},1200)});
+}
+
+/* ── 02 搭结构 ── */
+async function runOutline(){
+  const title=document.getElementById('outline-title').value.trim();
+  const brief=document.getElementById('outline-brief').value.trim();
+  if(!title&&!brief)return;
+  const key=localStorage.getItem('wk_api_key');if(!key){alert('请先配置 API Key');return}
+  const words=document.getElementById('outline-words').value.trim()||'5000';
+  const course=document.getElementById('outline-course').value.trim();
+  const style=getSelectedChips('outline-style')[0]||'平衡论证';
+  const outEl=document.getElementById('outline-output'),treeEl=document.getElementById('outline-tree');
+  const hasOutline=outlineData.length>0;
+  outEl.style.display='block';treeEl.innerHTML=`<div class="tree-loading"><span class="spinner"></span>${hasOutline?'根据反馈修改大纲中…':'大纲生成中…'}</div>`;
+  const sys=`你是文科论文写作指导老师。只返回JSON，不要任何解释或markdown代码块。JSON结构（严格遵守）：{"nodes":[{"id":"intro","label":"引言","desc":"说明该节应写什么（1-2句话）","words":500,"children":[]},{"id":"p1","label":"第一部分标题","desc":"...","words":1200,"children":[{"id":"p1a","label":"子节标题","desc":"...","words":600,"children":[]}]}]}。每个id必须简短且不重复。words为该节建议字数，所有节点字数之和约等于总字数。${hasOutline?'用户已经有一版大纲时，请基于当前大纲和反馈做完整修订，保留合理部分，补足不符合诉求的部分。':''}`;
+  const userPrompt=[
+    `题目：${title||'用户尚未明确题目，请根据写作想法拟定结构'}`,
+    `总字数：${words}字`,
+    `学科：${course||'通用文科'}`,
+    `风格：${style}`,
+    `用户写作想法/修改反馈：${brief||'无额外说明'}`,
+    hasOutline?`当前大纲JSON：\n${JSON.stringify(outlineData,null,2)}`:''
+  ].filter(Boolean).join('\n\n');
+  const result=await callAIJson(sys,userPrompt);
+  if(!result?.nodes){treeEl.innerHTML='<div style="color:#A32D2D;font-family:var(--font-mono);font-size:.8rem;padding:.5rem">解析失败，请重试</div>';return}
+  outlineData=normalizeOutlineNodes(result.nodes);renderOutlineTree();
+}
+function normalizeOutlineNodes(nodes,prefix='n'){
+  return (Array.isArray(nodes)?nodes:[]).map((node,i)=>({
+    id:node.id||`${prefix}${i+1}`,
+    label:node.label||'未命名小节',
+    desc:node.desc||'',
+    words:Number(node.words)||0,
+    children:normalizeOutlineNodes(node.children,`${prefix}${i+1}-`)
+  }));
+}
+function updateOutlineButtonState(){
+  const btn=document.getElementById('outline-run-btn');
+  if(btn)btn.textContent=outlineData.length?'按反馈修改 →':'生成大纲 →';
+}
+function renderOutlineTree(){
+  const el=document.getElementById('outline-tree');el.innerHTML='';
+  outlineData.forEach((n,i)=>el.appendChild(buildNodeEl(n,outlineData,i,0)));
+  updateOutlineButtonState();
+}
+function buildNodeEl(node,siblings,idx,depth){
+  const wrap=document.createElement('div');wrap.className='tree-node';wrap.dataset.id=node.id;
+  const row=document.createElement('div');row.className='tree-node-row';row.draggable=true;
+  const handle=document.createElement('span');handle.className='drag-handle';handle.textContent='⠿';
+  const content=document.createElement('div');content.className='node-content';
+  const titleWrap=document.createElement('div');titleWrap.className='node-title-wrap';
+  const badge=document.createElement('span');badge.className='node-badge';badge.textContent=depth===0?'节':'子节';
+  const titleInput=document.createElement('input');titleInput.type='text';titleInput.className='node-title';titleInput.value=node.label||'';titleInput.addEventListener('input',e=>{node.label=e.target.value});
+  titleWrap.appendChild(badge);titleWrap.appendChild(titleInput);
+  const descInput=document.createElement('textarea');descInput.className='node-desc';descInput.value=node.desc||'';descInput.rows=2;descInput.addEventListener('input',e=>{node.desc=e.target.value;autoResizeTextarea(e.target)});
+  content.appendChild(titleWrap);content.appendChild(descInput);
+  const wordsEl=document.createElement('span');wordsEl.className='node-words';wordsEl.textContent=(node.words||0)+'字';
+  row.appendChild(handle);row.appendChild(content);row.appendChild(wordsEl);
+  row.addEventListener('dragstart',e=>{dragSrc=node;dragSrcParent=siblings;dragSrcIdx=idx;row.classList.add('dragging');e.dataTransfer.effectAllowed='move'});
+  row.addEventListener('dragend',()=>row.classList.remove('dragging'));
+  row.addEventListener('dragover',e=>{e.preventDefault();row.classList.add('drag-over')});
+  row.addEventListener('dragleave',()=>row.classList.remove('drag-over'));
+  row.addEventListener('drop',e=>{
+    e.preventDefault();row.classList.remove('drag-over');
+    if(!dragSrc||dragSrc===node)return;
+    dragSrcParent.splice(dragSrcIdx,1);
+    const ni=siblings.indexOf(node);siblings.splice(ni,0,dragSrc);
+    dragSrc=null;dragSrcParent=null;dragSrcIdx=null;renderOutlineTree();
+  });
+  wrap.appendChild(row);
+  requestAnimationFrame(()=>autoResizeTextarea(descInput));
+  if(node.children?.length){const cw=document.createElement('div');cw.className='tree-children';node.children.forEach((c,ci)=>cw.appendChild(buildNodeEl(c,node.children,ci,depth+1)));wrap.appendChild(cw)}
+  return wrap;
+}
+function copyOutlineText(){
+  navigator.clipboard.writeText(outlineToText(outlineData));
+}
+function outlineToText(nodes){
+  function nt(node,d){const ind='  '.repeat(d);let t=ind+(d===0?'■ ':'▸ ')+node.label+'（约'+node.words+'字）\n'+ind+'  '+node.desc+'\n';if(node.children)node.children.forEach(c=>{t+=nt(c,d+1)});return t}
+  return nodes.map(n=>nt(n,0)).join('\n');
+}
+
+/* ── 03 整合段落 ── */
+function addRef(){const v=document.getElementById('ref-input').value.trim();if(!v)return;refs.push(v);document.getElementById('ref-input').value='';renderRefs()}
+function renderRefs(){
+  const l=document.getElementById('ref-list');
+  if(!refs.length){l.innerHTML='<div style="color:var(--text-hint);font-size:.8rem;font-family:var(--font-mono);padding:.5rem 0">暂无文段，粘贴后点「加入」</div>';return}
+  l.innerHTML=refs.map((r,i)=>`<div class="ref-item"><span class="ref-num">${String(i+1).padStart(2,'0')}</span><span class="ref-text">${r.slice(0,120)}${r.length>120?'…':''}</span><button class="ref-del" onclick="removeRef(${i})">×</button></div>`).join('');
+}
+function removeRef(i){refs.splice(i,1);renderRefs()}
+async function runMerge(){
+  if(!refs.length)return;
+  const mode=getSelectedChips('merge-mode-chips')[0]||'用这些支撑一个论点';
+  const intent=document.getElementById('merge-intent').value.trim();
+  document.getElementById('merge-output').style.display='block';
+  await callAI('你是文科论文写作助手，擅长整合多段参考文献为连贯段落。',`整合模式：${mode}\n核心意图：${intent||'根据文段内容判断'}\n\n${refs.map((r,i)=>`【文段${i+1}】\n${r}`).join('\n\n')}\n\n将以上整合为一段连贯学术段落，300字以内，用（文段X）标注来源。直接输出段落，不要解释。`,document.getElementById('merge-result-text'),'整合中…');
+}
+
+/* ── 04 降AI味：高亮编辑器 ── */
+function updateHlCount(){
+  const marks=document.getElementById('deai-editor').querySelectorAll('mark');
+  const badge=document.getElementById('hl-count');
+  if(marks.length>0){badge.textContent=marks.length+' 处标注';badge.classList.add('visible')}
+  else{badge.classList.remove('visible')}
+}
+
+function highlightSelection(){
+  const sel=window.getSelection();
+  if(!sel||sel.isCollapsed||!sel.rangeCount)return;
+  const editor=document.getElementById('deai-editor');
+  const range=sel.getRangeAt(0);
+  // make sure selection is inside editor
+  if(!editor.contains(range.commonAncestorContainer))return;
+  try{
+    const mark=document.createElement('mark');
+    mark.title='点击取消高亮';
+    mark.addEventListener('click',function(e){
+      e.stopPropagation();
+      const parent=this.parentNode;
+      while(this.firstChild)parent.insertBefore(this.firstChild,this);
+      parent.removeChild(this);
+      updateHlCount();
+    });
+    range.surroundContents(mark);
+    sel.removeAllRanges();
+    updateHlCount();
+  }catch(e){
+    // selection spans multiple nodes — extract and re-insert
+    try{
+      const frag=range.extractContents();
+      const mark=document.createElement('mark');
+      mark.title='点击取消高亮';
+      mark.appendChild(frag);
+      mark.addEventListener('click',function(e){
+        e.stopPropagation();
+        const parent=this.parentNode;
+        while(this.firstChild)parent.insertBefore(this.firstChild,this);
+        parent.removeChild(this);
+        updateHlCount();
+      });
+      range.insertNode(mark);
+      sel.removeAllRanges();
+      updateHlCount();
+    }catch{}
+  }
+}
+
+function clearAllMarks(){
+  const editor=document.getElementById('deai-editor');
+  editor.querySelectorAll('mark').forEach(m=>{
+    const parent=m.parentNode;
+    while(m.firstChild)parent.insertBefore(m.firstChild,m);
+    parent.removeChild(m);
+  });
+  updateHlCount();
+}
+
+async function scanAI(){
+  const editor=document.getElementById('deai-editor');
+  const plainText=editor.innerText.trim();
+  if(!plainText)return;
+  const key=localStorage.getItem('wk_api_key'),base=localStorage.getItem('wk_base_url')||'https://api.deepseek.com/v1',model=localStorage.getItem('wk_model')||'deepseek-chat';
+  if(!key){alert('请先配置 API Key');return}
+
+  // temp feedback
+  const badge=document.getElementById('hl-count');badge.textContent='扫描中…';badge.classList.add('visible');
+
+  try{
+    const res=await fetch(base+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key,'anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model,messages:[{role:'system',content:'你专门识别AI生成文本痕迹。只返回有AI味的句子原文，每行一句，不加编号、不加解释、不加任何其他内容。'},{role:'user',content:`找出以下文本中AI味最明显的句子：\n\n${plainText}`}],max_tokens:800})});
+    const data=await res.json();
+    const sentences=(data.choices?.[0]?.message?.content||'').split('\n').map(s=>s.trim()).filter(Boolean);
+
+    // highlight matching sentences in editor
+    clearAllMarks();
+    sentences.forEach(sent=>{
+      if(!sent)return;
+      highlightTextInEditor(editor,sent);
+    });
+    updateHlCount();
+  }catch(e){badge.textContent='扫描失败';setTimeout(()=>updateHlCount(),2000)}
+}
+
+function highlightTextInEditor(editor,searchText){
+  // Walk text nodes and find + wrap matches
+  function escapeRegex(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
+  const walker=document.createTreeWalker(editor,NodeFilter.SHOW_TEXT,null,false);
+  const nodes=[];let node;
+  while((node=walker.nextNode())){if(!node.parentElement.closest('mark'))nodes.push(node)}
+
+  for(const tn of nodes){
+    const idx=tn.textContent.indexOf(searchText);
+    if(idx===-1)continue;
+    const before=tn.textContent.slice(0,idx);
+    const after=tn.textContent.slice(idx+searchText.length);
+    const mark=document.createElement('mark');
+    mark.title='点击取消高亮';
+    mark.textContent=searchText;
+    mark.addEventListener('click',function(e){
+      e.stopPropagation();
+      const parent=this.parentNode;
+      while(this.firstChild)parent.insertBefore(this.firstChild,this);
+      parent.removeChild(this);
+      updateHlCount();
+    });
+    const parent=tn.parentNode;
+    const beforeNode=document.createTextNode(before);
+    const afterNode=document.createTextNode(after);
+    parent.insertBefore(beforeNode,tn);
+    parent.insertBefore(mark,tn);
+    parent.insertBefore(afterNode,tn);
+    parent.removeChild(tn);
+    break; // one match per sentence is enough
+  }
+}
+
+async function runDeAI(){
+  const editor=document.getElementById('deai-editor');
+  const marks=editor.querySelectorAll('mark');
+  if(!marks.length){alert('请先标注有 AI 味的部分');return}
+  const fullText=editor.innerText.trim();
+  const highlighted=[...marks].map(m=>m.textContent.trim()).filter(Boolean);
+  const style=getSelectedChips('deai-style')[0]||'保留学术腔，更自然';
+  await callAI(
+    '你是学术文本改写助手，擅长将AI生成文字改写得更自然、更像真人写的。',
+    `原文：\n${fullText}\n\n需要重写的句子（共${highlighted.length}处）：\n${highlighted.map((s,i)=>`${i+1}. ${s}`).join('\n')}\n\n只重写上述句子，其余保持不变，风格：${style}。直接输出改后的完整段落，不要解释。`,
+    document.getElementById('deai-output'),'重写中…'
+  );
+}
+
+/* ── 05 学术润色 ── */
+async function runPolish(){
+  const input=document.getElementById('polish-input').value.trim();if(!input)return;
+  const focus=getSelectedChips('polish-focus').join('、')||'逻辑连贯';
+  const disc=document.getElementById('polish-discipline').value.trim();
+  await callAI('你是文科学术写作指导老师，帮助学生提升段落的学术规范性。',`段落（学生自写）：\n${input}\n\n学科：${disc||'通用文科'}\n侧重：${focus}\n\n在保留原意的前提下润色。直接输出润色后段落，不要解释。`,document.getElementById('polish-output'),'润色中…');
+}
+
+/* ── init ── */
+window.addEventListener('DOMContentLoaded',()=>{
+  loadApiConfig();renderRefs();setupAutoGrowTextareas();updateOutlineButtonState();
+  showPanel(localStorage.getItem('wk_api_key')?'lit':'api');
+});
+</script>
+</body>
+</html>
