@@ -51,8 +51,11 @@ input:focus,textarea:focus{border-color:var(--accent-warm)}
 .btn{font-family:var(--font-mono);font-size:.78rem;padding:.55rem 1.2rem;border-radius:var(--radius);border:1px solid var(--border-med);background:var(--surface);color:var(--text-primary);cursor:pointer;transition:all .15s}
 .btn:hover{background:var(--highlight);border-color:var(--accent-warm)}
 .btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.btn:disabled:hover{background:var(--surface);border-color:var(--border-med)}
 .btn-primary{background:var(--accent);color:var(--bg);border-color:var(--accent)}
 .btn-primary:hover{opacity:.85;background:var(--accent)}
+.btn-primary:disabled,.btn-primary:disabled:hover{background:var(--accent);color:var(--bg);border-color:var(--accent)}
 .btn-sm{padding:.35rem .8rem;font-size:.72rem}
 .btn-warn{background:#8B5E3C;color:#fff;border-color:#8B5E3C}
 .btn-warn:hover{opacity:.85;background:#8B5E3C}
@@ -60,6 +63,7 @@ input:focus,textarea:focus{border-color:var(--accent-warm)}
 .chip{font-family:var(--font-mono);font-size:.72rem;padding:.3rem .75rem;border-radius:20px;border:1px solid var(--border-med);background:var(--surface);color:var(--text-secondary);cursor:pointer;transition:all .15s}
 .chip:hover{border-color:var(--accent-warm);color:var(--text-primary)}
 .chip.selected{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.chip-add{font-size:.86rem;line-height:1;padding:.3rem .62rem}
 .spinner{display:inline-block;width:14px;height:14px;border:2px solid var(--border-med);border-top-color:var(--accent-warm);border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:6px}
 @keyframes spin{to{transform:rotate(360deg)}}
 .alert{padding:.75rem 1rem;border-radius:var(--radius);font-size:.82rem;margin-bottom:1rem;font-family:var(--font-mono)}
@@ -73,7 +77,7 @@ input:focus,textarea:focus{border-color:var(--accent-warm)}
 .row-end{display:flex;gap:8px;justify-content:flex-end;margin-top:.8rem}
 .ref-item{background:var(--highlight);border:1px solid var(--border);border-radius:var(--radius);padding:.7rem 1rem;margin-bottom:.6rem;display:flex;gap:10px;align-items:flex-start}
 .ref-num{font-family:var(--font-mono);font-size:.68rem;color:var(--text-hint);flex-shrink:0;padding-top:3px;min-width:20px}
-.ref-text{flex:1;font-family:var(--font-mono);font-size:.75rem;color:var(--text-secondary);line-height:1.5}
+.ref-text{flex:1;font-family:var(--font-mono);font-size:.75rem;color:var(--text-secondary);line-height:1.5;white-space:pre-wrap;overflow-y:auto;max-height:9em;padding-right:4px}
 .ref-del{cursor:pointer;color:var(--text-hint);font-size:1rem;border:none;background:none;flex-shrink:0}
 .ref-del:hover{color:#A32D2D}
 .panel{display:none}.panel.active{display:block}
@@ -84,6 +88,7 @@ input:focus,textarea:focus{border-color:var(--accent-warm)}
 .preset-tag:hover{border-color:var(--accent-warm);color:var(--text-primary)}
 textarea{min-height:80px}
 .auto-grow{overflow:hidden;resize:none;line-height:1.65}
+.auto-grow-limited{overflow-y:hidden;resize:none;line-height:1.5;max-height:9em}
 .helper{font-size:.72rem;color:var(--text-hint);font-family:var(--font-mono);margin-top:4px}
 .output-box{background:var(--highlight);border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.1rem;font-size:.88rem;color:var(--text-primary);line-height:1.8;min-height:120px;white-space:pre-wrap;font-family:var(--font-serif)}
 .output-placeholder{color:var(--text-hint);font-style:italic;font-size:.83rem}
@@ -108,17 +113,24 @@ textarea{min-height:80px}
 .node-content{flex:1;min-width:0}
 .node-title-wrap{display:flex;align-items:center;gap:8px;margin-bottom:3px}
 .node-badge{font-family:var(--font-mono);font-size:.62rem;background:var(--tag-bg);color:var(--text-hint);padding:2px 7px;border-radius:3px;flex-shrink:0}
-.node-title{font-size:.9rem;font-weight:500;color:var(--text-primary);font-family:var(--font-serif);outline:none;border:none;background:transparent;width:100%;padding:0}
+.node-title,input.node-title{font-size:.9rem;font-weight:500;color:var(--text-primary);font-family:var(--font-serif);outline:none;border:none;background:transparent;width:100%;padding:0}
 .node-title:focus{color:var(--accent-warm)}
 .node-desc{font-size:.78rem;color:var(--text-secondary);font-family:var(--font-mono);line-height:1.5;outline:none;border:none;background:transparent;width:100%;resize:none;padding:0;min-height:1.2em}
 .node-desc:focus{color:var(--text-primary)}
-.node-words{font-family:var(--font-mono);font-size:.68rem;color:var(--text-hint);flex-shrink:0;padding-top:2px;white-space:nowrap}
+.node-words,input.node-words{width:56px;flex-shrink:0;background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:2px 4px;font-family:var(--font-mono);font-size:.68rem;color:var(--text-secondary);text-align:right}
+.node-words-wrap{display:flex;align-items:center;gap:3px;flex-shrink:0;padding-top:1px;font-family:var(--font-mono);font-size:.68rem;color:var(--text-hint)}
+.node-tools{display:flex;align-items:center;gap:4px;flex-shrink:0;opacity:0;pointer-events:none;transform:translateX(4px);transition:opacity .12s,transform .12s}
+.tree-node-row:hover .node-tools,.tree-node-row:focus-within .node-tools{opacity:1;pointer-events:auto;transform:translateX(0)}
+.node-tool{height:24px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:4px;background:var(--surface);color:var(--text-hint);font-family:var(--font-mono);font-size:.7rem;line-height:1;cursor:pointer;transition:all .15s;white-space:nowrap;padding:0 7px}
+.node-tool-icon{width:24px;padding:0;font-size:.82rem}
+.node-tool:hover{border-color:var(--accent-warm);color:var(--text-primary);background:var(--highlight)}
 .tree-children{margin-left:1.8rem;padding-left:1rem;border-left:1px dashed var(--border-med);margin-top:.4rem}
 .tree-loading{display:flex;align-items:center;gap:8px;padding:1.5rem;color:var(--text-hint);font-family:var(--font-mono);font-size:.8rem}
 .outline-actions{display:flex;gap:8px;margin-bottom:1rem;align-items:center}
 
 /* ── DeAI highlight editor ── */
-.deai-layout{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
+.deai-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.2rem}
+.deai-layout>div{min-width:0}
 .col-label{font-family:var(--font-mono);font-size:.68rem;color:var(--text-hint);letter-spacing:.06em;margin-bottom:.6rem;display:flex;align-items:center;gap:8px}
 .col-label-right{justify-content:space-between}
 
@@ -136,9 +148,11 @@ textarea{min-height:80px}
 
 /* the contenteditable paste area */
 .text-editor{
+  width:100%;
+  max-width:100%;
   min-height:240px;
-  max-height:400px;
-  overflow-y:auto;
+  overflow-x:hidden;
+  overflow-y:visible;
   background:var(--bg);
   border:1px solid var(--border-med);
   border-radius:var(--radius);
@@ -149,10 +163,12 @@ textarea{min-height:80px}
   color:var(--text-primary);
   outline:none;
   white-space:pre-wrap;
+  overflow-wrap:anywhere;
   word-break:break-word;
   cursor:text;
   transition:border-color .15s;
 }
+.text-editor *:not(mark){max-width:100%!important;white-space:pre-wrap!important;font:inherit!important;color:inherit!important;background:transparent!important}
 .text-editor:focus{border-color:var(--accent-warm)}
 .text-editor:empty::before{
   content:attr(data-placeholder);
@@ -161,7 +177,7 @@ textarea{min-height:80px}
   pointer-events:none;
 }
 .text-editor mark{
-  background:var(--mark-color);
+  background:var(--mark-color)!important;
   border-radius:3px;
   padding:1px 2px;
   cursor:pointer;
@@ -258,7 +274,7 @@ textarea{min-height:80px}
       <label>论文题目 / 段落意图</label>
       <textarea id="lit-input" placeholder="例：社交媒体对大学生心理健康的影响" rows="3"></textarea>
     </div>
-    <div class="row-end"><button class="btn btn-primary" onclick="runLit()">生成检索词 →</button></div>
+    <div class="row-end"><button class="btn btn-primary" id="lit-run-btn" onclick="runLit()">生成检索词 →</button></div>
   </div>
   <div id="lit-output" style="display:none" class="card">
     <div id="lit-result-tree"></div>
@@ -296,6 +312,7 @@ textarea{min-height:80px}
   <div id="outline-output" style="display:none" class="card">
     <div class="outline-actions">
       <div class="card-label" style="margin:0;flex:1">大纲节点 <span style="color:var(--text-hint);font-size:.65rem">· 可拖拽排序 / 点击直接编辑</span></div>
+      <button class="btn btn-sm" id="outline-undo-btn" onclick="undoOutline()" style="display:none">撤回</button>
       <button class="btn btn-sm" onclick="copyOutlineText()">复制大纲文本</button>
     </div>
     <div id="outline-tree" class="tree-wrap"></div>
@@ -312,7 +329,7 @@ textarea{min-height:80px}
     <div class="card-label">参考文段</div>
     <div id="ref-list"></div>
     <div class="row" style="margin-top:.5rem">
-      <textarea id="ref-input" placeholder="粘贴一段文献原文…" rows="3" style="flex:1"></textarea>
+      <textarea id="ref-input" class="auto-grow-limited" placeholder="粘贴一段文献原文…" rows="3" style="flex:1"></textarea>
     </div>
     <div class="row-end"><button class="btn btn-sm" onclick="addRef()">+ 加入</button></div>
   </div>
@@ -330,7 +347,7 @@ textarea{min-height:80px}
       <label>你想表达的核心意思</label>
       <textarea id="merge-intent" placeholder="例：我想用这几段说明，算法推荐在提升匹配度的同时强化了信息茧房效应。" rows="3"></textarea>
     </div>
-    <div class="row-end"><button class="btn btn-primary" onclick="runMerge()">整合 →</button></div>
+    <div class="row-end"><button class="btn btn-primary" id="merge-run-btn" onclick="runMerge()">整合 →</button></div>
   </div>
   <div id="merge-output" style="display:none" class="card">
     <div class="card-label">整合结果 <button class="copy-btn" onclick="copyEl('merge-result-text')">复制</button></div>
@@ -360,7 +377,7 @@ textarea{min-height:80px}
           <span class="toolbar-hint">框选文字后点「标注」</span>
           <button class="btn btn-sm" onclick="highlightSelection()" title="把选中的文字标为黄色">✦ 标注选中</button>
           <button class="btn btn-sm" onclick="clearAllMarks()" title="清除所有高亮">清除全部</button>
-          <button class="btn btn-sm" onclick="scanAI()" title="让AI自动找出有AI味的句子">AI 自动扫描</button>
+          <button class="btn btn-sm" id="scan-ai-btn" onclick="scanAI()" title="让AI自动找出有AI味的句子">AI 自动扫描</button>
         </div>
 
         <div
@@ -394,10 +411,10 @@ textarea{min-height:80px}
         <div class="chips" id="deai-style" style="margin-bottom:0">
           <span class="chip selected" onclick="singleChip(this,'deai-style')">保留学术腔，更自然</span>
           <span class="chip" onclick="singleChip(this,'deai-style')">更口语化一点</span>
-          <span class="chip" onclick="singleChip(this,'deai-style')">增加第一人称视角</span>
+          <span class="chip" onclick="singleChip(this,'deai-style')">弱化模板句式</span>
         </div>
       </div>
-      <button class="btn btn-primary" style="align-self:flex-end" onclick="runDeAI()">重写标注部分 →</button>
+      <button class="btn btn-primary" id="deai-run-btn" style="align-self:flex-end" onclick="runDeAI()">重写标注部分 →</button>
     </div>
   </div>
 </div>
@@ -429,10 +446,11 @@ textarea{min-height:80px}
         <span class="chip" onclick="toggleChip(this)">学术用词</span>
         <span class="chip" onclick="toggleChip(this)">句式多样化</span>
         <span class="chip" onclick="toggleChip(this)">减少口语</span>
+        <span class="chip chip-add" onclick="addCustomPolishFocus()" title="添加自定义侧重点">＋</span>
       </div>
     </div>
     <div class="field"><label>学科风格（选填）</label><input type="text" id="polish-discipline" placeholder="例：社会学、文学批评…"></div>
-    <div class="row-end"><button class="btn btn-primary" onclick="runPolish()">润色 →</button></div>
+    <div class="row-end"><button class="btn btn-primary" id="polish-run-btn" onclick="runPolish()">润色 →</button></div>
   </div>
 </div>
 
@@ -441,7 +459,7 @@ textarea{min-height:80px}
 
 <script>
 /* ── utils ── */
-const refs=[];let outlineData=[];let dragSrc=null,dragSrcParent=null,dragSrcIdx=null;
+const refs=[];let outlineData=[];let outlineHistory=[];let dragSrc=null,dragSrcParent=null,dragSrcIdx=null;
 function showPanel(n){
   document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));
@@ -477,16 +495,84 @@ function singleChip(el,gid){
   (g?g:el.closest('.chips')).querySelectorAll('.chip').forEach(c=>c.classList.remove('selected'));
   el.classList.add('selected');
 }
-function getSelectedChips(id){return[...document.getElementById(id).querySelectorAll('.chip.selected')].map(c=>c.textContent.trim())}
+function getSelectedChips(id){return[...document.getElementById(id).querySelectorAll('.chip.selected:not(.chip-add)')].map(c=>c.textContent.trim())}
 function copyEl(id){navigator.clipboard.writeText(document.getElementById(id).textContent)}
+function escHtml(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+function jsArg(s){return String(s??'').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\r/g,'').replace(/\n/g,'\\n')}
+function showInlineError(el,title,detail,raw){
+  el.innerHTML=`<div style="color:#A32D2D;font-family:var(--font-mono);font-size:.8rem;line-height:1.7;padding:.5rem">${escHtml(title)}${detail?`<br><span style="color:var(--text-secondary)">${escHtml(detail)}</span>`:''}${raw?`<details style="margin-top:.5rem"><summary>查看原始返回</summary><pre style="white-space:pre-wrap;margin-top:.4rem;font-family:var(--font-mono);font-size:.72rem;color:var(--text-secondary)">${escHtml(raw.slice(0,1200))}</pre></details>`:''}</div>`;
+}
+function formatApiError(status,statusText,detail){
+  const serviceHint=status===503?'服务暂不可用或繁忙，稍后重试，或切换模型/服务商。':'';
+  const authHint=status===401||status===403?'请检查 API Key、Base URL 和模型权限。':'';
+  const limitHint=status===429?'请求过于频繁或额度不足，稍后再试。':'';
+  return [`HTTP ${status} ${statusText||''}`.trim(),detail,serviceHint||authHint||limitHint].filter(Boolean).join('；');
+}
+async function readApiError(res){
+  const text=await res.text().catch(()=>'');
+  if(!text)return {detail:'',raw:''};
+  try{
+    const data=JSON.parse(text);
+    return {detail:data.error?.message||data.message||text,raw:text};
+  }catch{return {detail:text,raw:text}}
+}
+async function withButtonBusy(btnId,busyText,fn,restoreText){
+  const btn=document.getElementById(btnId);
+  if(btn?.disabled)return;
+  const oldText=btn?.textContent||'';
+  if(btn){btn.disabled=true;btn.innerHTML=`<span class="spinner"></span>${busyText}`}
+  try{return await fn()}
+  finally{
+    if(btn){btn.disabled=false;btn.textContent=typeof restoreText==='function'?restoreText():oldText}
+  }
+}
+function insertPlainTextAtSelection(text){
+  const sel=window.getSelection();
+  if(!sel||!sel.rangeCount)return;
+  sel.deleteFromDocument();
+  const range=sel.getRangeAt(0);
+  const frag=document.createDocumentFragment();
+  text.split(/\n/).forEach((line,i)=>{
+    if(i>0)frag.appendChild(document.createElement('br'));
+    frag.appendChild(document.createTextNode(line));
+  });
+  const lastNode=frag.lastChild;
+  range.insertNode(frag);
+  if(lastNode){
+    range.setStartAfter(lastNode);
+    range.collapse(true);
+    sel.removeAllRanges();
+    sel.addRange(range);
+  }
+}
+function setupPlainTextEditorPaste(){
+  const editor=document.getElementById('deai-editor');
+  if(!editor)return;
+  editor.addEventListener('paste',e=>{
+    e.preventDefault();
+    const text=(e.clipboardData||window.clipboardData).getData('text/plain');
+    insertPlainTextAtSelection(text);
+  });
+}
 function autoResizeTextarea(el){
   el.style.height='auto';
   el.style.height=el.scrollHeight+'px';
+}
+function autoResizeLimitedTextarea(el){
+  const max=parseFloat(getComputedStyle(el).lineHeight)*6;
+  el.style.height='auto';
+  const h=Math.min(el.scrollHeight,max);
+  el.style.height=h+'px';
+  el.style.overflowY=el.scrollHeight>max?'auto':'hidden';
 }
 function setupAutoGrowTextareas(){
   document.querySelectorAll('textarea.auto-grow').forEach(el=>{
     autoResizeTextarea(el);
     el.addEventListener('input',()=>autoResizeTextarea(el));
+  });
+  document.querySelectorAll('textarea.auto-grow-limited').forEach(el=>{
+    autoResizeLimitedTextarea(el);
+    el.addEventListener('input',()=>autoResizeLimitedTextarea(el));
   });
 }
 
@@ -497,7 +583,7 @@ async function callAI(sys,user,outEl,msg){
   outEl.innerHTML=`<span class="spinner"></span><span style="color:var(--text-hint);font-family:var(--font-mono);font-size:.8rem">${msg||'生成中…'}</span>`;
   try{
     const res=await fetch(base+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key,'anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model,messages:[{role:'system',content:sys},{role:'user',content:user}],max_tokens:2000,stream:true})});
-    if(!res.ok){const e=await res.json().catch(()=>({}));outEl.innerHTML=`<span style="color:#A32D2D;font-family:var(--font-mono);font-size:.8rem">API 错误：${e.error?.message||res.status}</span>`;return}
+    if(!res.ok){const err=await readApiError(res);showInlineError(outEl,'API 请求失败',formatApiError(res.status,res.statusText,err.detail),err.raw);return}
     outEl.textContent='';
     const reader=res.body.getReader(),dec=new TextDecoder();let buf='';
     while(true){
@@ -506,35 +592,46 @@ async function callAI(sys,user,outEl,msg){
       const lines=buf.split('\n');buf=lines.pop();
       for(const line of lines){if(!line.startsWith('data: '))continue;const d=line.slice(6).trim();if(d==='[DONE]')continue;try{outEl.textContent+=JSON.parse(d).choices?.[0]?.delta?.content||''}catch{}}
     }
-  }catch(e){outEl.innerHTML=`<span style="color:#A32D2D;font-family:var(--font-mono);font-size:.8rem">请求失败：${e.message}</span>`}
+  }catch(e){showInlineError(outEl,'请求失败',e.message)}
 }
 async function callAIJson(sys,user){
   const key=localStorage.getItem('wk_api_key'),base=localStorage.getItem('wk_base_url')||'https://api.deepseek.com/v1',model=localStorage.getItem('wk_model')||'deepseek-chat';
-  if(!key)return null;
-  const res=await fetch(base+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key,'anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model,messages:[{role:'system',content:sys},{role:'user',content:user}],max_tokens:2000})});
-  const data=await res.json();
-  try{return JSON.parse(data.choices[0].message.content.replace(/```json|```/g,'').trim())}catch{return null}
+  if(!key)return {ok:false,error:'请先配置 API Key（左下角）'};
+  try{
+    const res=await fetch(base+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key,'anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model,messages:[{role:'system',content:sys},{role:'user',content:user}],max_tokens:2000})});
+    if(!res.ok){const err=await readApiError(res);return {ok:false,error:'API 请求失败',detail:formatApiError(res.status,res.statusText,err.detail),raw:err.raw}}
+    const raw=await res.text();
+    let data;
+    try{data=JSON.parse(raw)}catch(e){return {ok:false,error:'API 返回不是合法 JSON',detail:e.message,raw}}
+    const content=data.choices?.[0]?.message?.content;
+    if(!content)return {ok:false,error:'API 返回缺少内容',detail:'没有读取到 choices[0].message.content。',raw};
+    const cleaned=content.replace(/```json|```/g,'').trim();
+    try{return {ok:true,data:JSON.parse(cleaned),raw:content}}
+    catch(e){return {ok:false,error:'模型返回的 JSON 解析失败',detail:e.message,raw:content}}
+  }catch(e){return {ok:false,error:'请求失败',detail:e.message}}
 }
 
 /* ── 01 找文献 ── */
 async function runLit(){
-  const input=document.getElementById('lit-input').value.trim();if(!input)return;
-  const key=localStorage.getItem('wk_api_key');if(!key){alert('请先配置 API Key');return}
-  const out=document.getElementById('lit-output'),tree=document.getElementById('lit-result-tree');
-  out.style.display='block';tree.innerHTML='<div class="tree-loading"><span class="spinner"></span>生成检索词中…</div>';
-  const sys=`你是学术文献检索专家。只返回JSON，不要任何解释或markdown代码块。JSON结构：{"zh_keywords":[{"group":"组合名","terms":["词1","词2"]}],"en_keywords":[{"group":"group name","terms":["term1","term2"]}],"authors":["作者1"],"journals":["期刊1"]}。zh_keywords和en_keywords各3-4个组合，每组2-3个词，authors和journals各2-3条。`;
-  const result=await callAIJson(sys,`论文题目/段落意图：${input}`);
-  if(!result){tree.innerHTML='<div style="color:#A32D2D;font-family:var(--font-mono);font-size:.8rem;padding:.5rem">解析失败，请重试</div>';return}
-  let html='';
-  const sec=(title,items,isGroup)=>{
-    if(!items?.length)return'';
-    let s=`<div class="kw-section"><div class="kw-section-title">${title}</div>`;
-    if(isGroup){s+=`<div style="display:flex;flex-direction:column;gap:8px">`;items.forEach(g=>{s+=`<div><div style="font-size:.7rem;color:var(--text-hint);font-family:var(--font-mono);margin-bottom:4px">${g.group||''}</div><div class="kw-tags">`;g.terms.forEach(t=>{s+=`<span class="kw-tag" onclick="copyTag(this,'${t.replace(/'/g,"\\'")}')">「${t}」</span>`});s+=`</div></div>`});s+=`</div>`;}
-    else{s+=`<div class="kw-tags">`;items.forEach(t=>{s+=`<span class="kw-tag" onclick="copyTag(this,'${t.replace(/'/g,"\\'")}')">「${t}」</span>`});s+=`</div>`;}
-    s+=`<div class="kw-copy-hint">点击词条复制</div></div>`;return s;
-  };
-  html+=sec('中文检索词组合',result.zh_keywords,true)+sec('英文检索词组合',result.en_keywords,true)+sec('推荐学者',result.authors,false)+sec('推荐期刊方向',result.journals,false);
-  tree.innerHTML=html;
+  return withButtonBusy('lit-run-btn','生成中…',async()=>{
+    const input=document.getElementById('lit-input').value.trim();if(!input)return;
+    const out=document.getElementById('lit-output'),tree=document.getElementById('lit-result-tree');
+    out.style.display='block';tree.innerHTML='<div class="tree-loading"><span class="spinner"></span>生成检索词中…</div>';
+    const sys=`你是学术文献检索专家。只返回JSON，不要任何解释或markdown代码块。JSON结构：{"zh_keywords":[{"group":"组合名","terms":["词1","词2"]}],"en_keywords":[{"group":"group name","terms":["term1","term2"]}],"authors":["作者1"],"journals":["期刊1"]}。zh_keywords和en_keywords各3-4个组合，每组2-3个词，authors和journals各2-3条。`;
+    const result=await callAIJson(sys,`论文题目/段落意图：${input}`);
+    if(!result.ok){showInlineError(tree,result.error,result.detail,result.raw);return}
+    let html='';
+    const data=result.data;
+    const sec=(title,items,isGroup)=>{
+      if(!items?.length)return'';
+      let s=`<div class="kw-section"><div class="kw-section-title">${title}</div>`;
+      if(isGroup){s+=`<div style="display:flex;flex-direction:column;gap:8px">`;items.forEach(g=>{s+=`<div><div style="font-size:.7rem;color:var(--text-hint);font-family:var(--font-mono);margin-bottom:4px">${escHtml(g.group||'')}</div><div class="kw-tags">`;g.terms.forEach(t=>{s+=`<span class="kw-tag" onclick="copyTag(this,'${jsArg(t)}')">「${escHtml(t)}」</span>`});s+=`</div></div>`});s+=`</div>`;}
+      else{s+=`<div class="kw-tags">`;items.forEach(t=>{s+=`<span class="kw-tag" onclick="copyTag(this,'${jsArg(t)}')">「${escHtml(t)}」</span>`});s+=`</div>`;}
+      s+=`<div class="kw-copy-hint">点击词条复制</div></div>`;return s;
+    };
+    html+=sec('中文检索词组合',data.zh_keywords,true)+sec('英文检索词组合',data.en_keywords,true)+sec('推荐学者',data.authors,false)+sec('推荐期刊方向',data.journals,false);
+    tree.innerHTML=html;
+  });
 }
 function copyTag(el,text){
   navigator.clipboard.writeText(text).then(()=>{const o=el.textContent;el.textContent='✓ 已复制';el.style.borderColor='var(--success)';el.style.color='var(--success)';setTimeout(()=>{el.textContent=o;el.style.borderColor='';el.style.color=''},1200)});
@@ -542,28 +639,31 @@ function copyTag(el,text){
 
 /* ── 02 搭结构 ── */
 async function runOutline(){
-  const title=document.getElementById('outline-title').value.trim();
-  const brief=document.getElementById('outline-brief').value.trim();
-  if(!title&&!brief)return;
-  const key=localStorage.getItem('wk_api_key');if(!key){alert('请先配置 API Key');return}
-  const words=document.getElementById('outline-words').value.trim()||'5000';
-  const course=document.getElementById('outline-course').value.trim();
-  const style=getSelectedChips('outline-style')[0]||'平衡论证';
-  const outEl=document.getElementById('outline-output'),treeEl=document.getElementById('outline-tree');
-  const hasOutline=outlineData.length>0;
-  outEl.style.display='block';treeEl.innerHTML=`<div class="tree-loading"><span class="spinner"></span>${hasOutline?'根据反馈修改大纲中…':'大纲生成中…'}</div>`;
-  const sys=`你是文科论文写作指导老师。只返回JSON，不要任何解释或markdown代码块。JSON结构（严格遵守）：{"nodes":[{"id":"intro","label":"引言","desc":"说明该节应写什么（1-2句话）","words":500,"children":[]},{"id":"p1","label":"第一部分标题","desc":"...","words":1200,"children":[{"id":"p1a","label":"子节标题","desc":"...","words":600,"children":[]}]}]}。每个id必须简短且不重复。words为该节建议字数，所有节点字数之和约等于总字数。${hasOutline?'用户已经有一版大纲时，请基于当前大纲和反馈做完整修订，保留合理部分，补足不符合诉求的部分。':''}`;
-  const userPrompt=[
-    `题目：${title||'用户尚未明确题目，请根据写作想法拟定结构'}`,
-    `总字数：${words}字`,
-    `学科：${course||'通用文科'}`,
-    `风格：${style}`,
-    `用户写作想法/修改反馈：${brief||'无额外说明'}`,
-    hasOutline?`当前大纲JSON：\n${JSON.stringify(outlineData,null,2)}`:''
-  ].filter(Boolean).join('\n\n');
-  const result=await callAIJson(sys,userPrompt);
-  if(!result?.nodes){treeEl.innerHTML='<div style="color:#A32D2D;font-family:var(--font-mono);font-size:.8rem;padding:.5rem">解析失败，请重试</div>';return}
-  outlineData=normalizeOutlineNodes(result.nodes);renderOutlineTree();
+  return withButtonBusy('outline-run-btn','生成中…',async()=>{
+    const title=document.getElementById('outline-title').value.trim();
+    const brief=document.getElementById('outline-brief').value.trim();
+    if(!title&&!brief)return;
+    const words=document.getElementById('outline-words').value.trim()||'5000';
+    const course=document.getElementById('outline-course').value.trim();
+    const style=getSelectedChips('outline-style')[0]||'平衡论证';
+    const outEl=document.getElementById('outline-output'),treeEl=document.getElementById('outline-tree');
+    const hasOutline=outlineData.length>0;
+    outEl.style.display='block';treeEl.innerHTML=`<div class="tree-loading"><span class="spinner"></span>${hasOutline?'根据反馈修改大纲中…':'大纲生成中…'}</div>`;
+    const sys=`你是文科论文写作指导老师。只返回JSON，不要任何解释或markdown代码块。JSON结构（严格遵守）：{"nodes":[{"id":"intro","label":"引言","desc":"说明该节应写什么（1-2句话）","words":500,"children":[]},{"id":"p1","label":"第一部分标题","desc":"...","words":1200,"children":[{"id":"p1a","label":"子节标题","desc":"...","words":600,"children":[]}]}]}。每个id必须简短且不重复。words为该节建议字数，所有节点字数之和约等于总字数。${hasOutline?'用户已经有一版大纲时，请基于当前大纲和反馈做完整修订，保留合理部分，补足不符合诉求的部分。':''}`;
+    const userPrompt=[
+      `题目：${title||'用户尚未明确题目，请根据写作想法拟定结构'}`,
+      `总字数：${words}字`,
+      `学科：${course||'通用文科'}`,
+      `风格：${style}`,
+      `用户写作想法/修改反馈：${brief||'无额外说明'}`,
+      hasOutline?`当前大纲JSON：\n${JSON.stringify(outlineData,null,2)}`:''
+    ].filter(Boolean).join('\n\n');
+    const result=await callAIJson(sys,userPrompt);
+    if(!result.ok){showInlineError(treeEl,result.error,result.detail,result.raw);if(hasOutline){treeEl.insertAdjacentHTML('beforeend','<div class="helper" style="margin:.8rem 0">下方保留当前大纲，没有覆盖。</div>');appendOutlineNodes(treeEl)}return}
+    if(!result.data?.nodes){showInlineError(treeEl,'模型返回缺少 nodes 字段','请重试，或在反馈里要求模型严格返回指定 JSON。',result.raw);if(hasOutline){treeEl.insertAdjacentHTML('beforeend','<div class="helper" style="margin:.8rem 0">下方保留当前大纲，没有覆盖。</div>');appendOutlineNodes(treeEl)}return}
+    if(hasOutline)saveOutlineSnapshot();
+    outlineData=normalizeOutlineNodes(result.data.nodes);renderOutlineTree();
+  },()=>outlineData.length?'按反馈修改 →':'生成大纲 →');
 }
 function normalizeOutlineNodes(nodes,prefix='n'){
   return (Array.isArray(nodes)?nodes:[]).map((node,i)=>({
@@ -574,14 +674,56 @@ function normalizeOutlineNodes(nodes,prefix='n'){
     children:normalizeOutlineNodes(node.children,`${prefix}${i+1}-`)
   }));
 }
+function cloneOutlineData(){return JSON.parse(JSON.stringify(outlineData))}
+function saveOutlineSnapshot(){
+  if(!outlineData.length)return;
+  outlineHistory.push(cloneOutlineData());
+  if(outlineHistory.length>8)outlineHistory.shift();
+  updateOutlineUndoState();
+}
+function undoOutline(){
+  const prev=outlineHistory.pop();
+  if(!prev)return;
+  outlineData=prev;
+  renderOutlineTree();
+}
+function updateOutlineUndoState(){
+  const btn=document.getElementById('outline-undo-btn');
+  if(btn){btn.disabled=!outlineHistory.length;btn.style.display=outlineHistory.length?'inline-flex':'none'}
+}
+function createOutlineNode(depth=0){
+  const id='n'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+  return {id,label:depth===0?'新小节':'新子节',desc:'说明这一节要写什么。',words:0,children:[]};
+}
+function addOutlineChild(node,depth){
+  saveOutlineSnapshot();
+  node.children=node.children||[];
+  node.children.push(createOutlineNode(depth+1));
+  renderOutlineTree();
+}
+function addOutlineSibling(siblings,idx,depth){
+  saveOutlineSnapshot();
+  siblings.splice(idx+1,0,createOutlineNode(depth));
+  renderOutlineTree();
+}
+function removeOutlineNode(siblings,idx){
+  if(!confirm('删除这个大纲节点？'))return;
+  saveOutlineSnapshot();
+  siblings.splice(idx,1);
+  renderOutlineTree();
+}
 function updateOutlineButtonState(){
   const btn=document.getElementById('outline-run-btn');
   if(btn)btn.textContent=outlineData.length?'按反馈修改 →':'生成大纲 →';
+  updateOutlineUndoState();
 }
 function renderOutlineTree(){
   const el=document.getElementById('outline-tree');el.innerHTML='';
-  outlineData.forEach((n,i)=>el.appendChild(buildNodeEl(n,outlineData,i,0)));
+  appendOutlineNodes(el);
   updateOutlineButtonState();
+}
+function appendOutlineNodes(el){
+  outlineData.forEach((n,i)=>el.appendChild(buildNodeEl(n,outlineData,i,0)));
 }
 function buildNodeEl(node,siblings,idx,depth){
   const wrap=document.createElement('div');wrap.className='tree-node';wrap.dataset.id=node.id;
@@ -589,13 +731,22 @@ function buildNodeEl(node,siblings,idx,depth){
   const handle=document.createElement('span');handle.className='drag-handle';handle.textContent='⠿';
   const content=document.createElement('div');content.className='node-content';
   const titleWrap=document.createElement('div');titleWrap.className='node-title-wrap';
-  const badge=document.createElement('span');badge.className='node-badge';badge.textContent=depth===0?'节':'子节';
+  const badge=document.createElement('span');badge.className='node-badge';badge.textContent=depth===0?'节':depth===1?'子节':`${depth+1}级`;
   const titleInput=document.createElement('input');titleInput.type='text';titleInput.className='node-title';titleInput.value=node.label||'';titleInput.addEventListener('input',e=>{node.label=e.target.value});
   titleWrap.appendChild(badge);titleWrap.appendChild(titleInput);
   const descInput=document.createElement('textarea');descInput.className='node-desc';descInput.value=node.desc||'';descInput.rows=2;descInput.addEventListener('input',e=>{node.desc=e.target.value;autoResizeTextarea(e.target)});
   content.appendChild(titleWrap);content.appendChild(descInput);
-  const wordsEl=document.createElement('span');wordsEl.className='node-words';wordsEl.textContent=(node.words||0)+'字';
-  row.appendChild(handle);row.appendChild(content);row.appendChild(wordsEl);
+  const wordsWrap=document.createElement('div');wordsWrap.className='node-words-wrap';
+  const wordsInput=document.createElement('input');wordsInput.type='text';wordsInput.className='node-words';wordsInput.value=node.words||0;wordsInput.title='建议字数';
+  wordsInput.addEventListener('input',e=>{const n=parseInt(e.target.value.replace(/[^\d]/g,''),10);node.words=Number.isFinite(n)?n:0});
+  const wordsUnit=document.createElement('span');wordsUnit.textContent='字';
+  wordsWrap.appendChild(wordsInput);wordsWrap.appendChild(wordsUnit);
+  const tools=document.createElement('div');tools.className='node-tools';
+  const siblingBtn=document.createElement('button');siblingBtn.type='button';siblingBtn.className='node-tool';siblingBtn.textContent='+ 同级';siblingBtn.title='添加同级节点';siblingBtn.addEventListener('click',e=>{e.stopPropagation();addOutlineSibling(siblings,idx,depth)});
+  const childBtn=document.createElement('button');childBtn.type='button';childBtn.className='node-tool';childBtn.textContent='+ 子节';childBtn.title='添加下级节点';childBtn.addEventListener('click',e=>{e.stopPropagation();addOutlineChild(node,depth)});
+  const delBtn=document.createElement('button');delBtn.type='button';delBtn.className='node-tool node-tool-icon';delBtn.textContent='×';delBtn.title='删除节点';delBtn.addEventListener('click',e=>{e.stopPropagation();removeOutlineNode(siblings,idx)});
+  tools.appendChild(siblingBtn);tools.appendChild(childBtn);tools.appendChild(delBtn);
+  row.appendChild(handle);row.appendChild(content);row.appendChild(wordsWrap);row.appendChild(tools);
   row.addEventListener('dragstart',e=>{dragSrc=node;dragSrcParent=siblings;dragSrcIdx=idx;row.classList.add('dragging');e.dataTransfer.effectAllowed='move'});
   row.addEventListener('dragend',()=>row.classList.remove('dragging'));
   row.addEventListener('dragover',e=>{e.preventDefault();row.classList.add('drag-over')});
@@ -603,6 +754,7 @@ function buildNodeEl(node,siblings,idx,depth){
   row.addEventListener('drop',e=>{
     e.preventDefault();row.classList.remove('drag-over');
     if(!dragSrc||dragSrc===node)return;
+    saveOutlineSnapshot();
     dragSrcParent.splice(dragSrcIdx,1);
     const ni=siblings.indexOf(node);siblings.splice(ni,0,dragSrc);
     dragSrc=null;dragSrcParent=null;dragSrcIdx=null;renderOutlineTree();
@@ -621,19 +773,21 @@ function outlineToText(nodes){
 }
 
 /* ── 03 整合段落 ── */
-function addRef(){const v=document.getElementById('ref-input').value.trim();if(!v)return;refs.push(v);document.getElementById('ref-input').value='';renderRefs()}
+function addRef(){const input=document.getElementById('ref-input');const v=input.value.trim();if(!v)return;refs.push(v);input.value='';autoResizeLimitedTextarea(input);renderRefs()}
 function renderRefs(){
   const l=document.getElementById('ref-list');
   if(!refs.length){l.innerHTML='<div style="color:var(--text-hint);font-size:.8rem;font-family:var(--font-mono);padding:.5rem 0">暂无文段，粘贴后点「加入」</div>';return}
-  l.innerHTML=refs.map((r,i)=>`<div class="ref-item"><span class="ref-num">${String(i+1).padStart(2,'0')}</span><span class="ref-text">${r.slice(0,120)}${r.length>120?'…':''}</span><button class="ref-del" onclick="removeRef(${i})">×</button></div>`).join('');
+  l.innerHTML=refs.map((r,i)=>`<div class="ref-item"><span class="ref-num">${String(i+1).padStart(2,'0')}</span><span class="ref-text">${escHtml(r)}</span><button class="ref-del" onclick="removeRef(${i})">×</button></div>`).join('');
 }
 function removeRef(i){refs.splice(i,1);renderRefs()}
 async function runMerge(){
-  if(!refs.length)return;
-  const mode=getSelectedChips('merge-mode-chips')[0]||'用这些支撑一个论点';
-  const intent=document.getElementById('merge-intent').value.trim();
-  document.getElementById('merge-output').style.display='block';
-  await callAI('你是文科论文写作助手，擅长整合多段参考文献为连贯段落。',`整合模式：${mode}\n核心意图：${intent||'根据文段内容判断'}\n\n${refs.map((r,i)=>`【文段${i+1}】\n${r}`).join('\n\n')}\n\n将以上整合为一段连贯学术段落，300字以内，用（文段X）标注来源。直接输出段落，不要解释。`,document.getElementById('merge-result-text'),'整合中…');
+  return withButtonBusy('merge-run-btn','整合中…',async()=>{
+    if(!refs.length)return;
+    const mode=getSelectedChips('merge-mode-chips')[0]||'用这些支撑一个论点';
+    const intent=document.getElementById('merge-intent').value.trim();
+    document.getElementById('merge-output').style.display='block';
+    await callAI('你是文科论文写作助手，擅长整合多段参考文献为连贯段落。',`整合模式：${mode}\n核心意图：${intent||'根据文段内容判断'}\n\n${refs.map((r,i)=>`【文段${i+1}】\n${r}`).join('\n\n')}\n\n将以上整合为一段连贯学术段落，300字以内，用（文段X）标注来源。直接输出段落，不要解释。`,document.getElementById('merge-result-text'),'整合中…');
+  });
 }
 
 /* ── 04 降AI味：高亮编辑器 ── */
@@ -696,88 +850,168 @@ function clearAllMarks(){
 }
 
 async function scanAI(){
-  const editor=document.getElementById('deai-editor');
-  const plainText=editor.innerText.trim();
-  if(!plainText)return;
-  const key=localStorage.getItem('wk_api_key'),base=localStorage.getItem('wk_base_url')||'https://api.deepseek.com/v1',model=localStorage.getItem('wk_model')||'deepseek-chat';
-  if(!key){alert('请先配置 API Key');return}
+  return withButtonBusy('scan-ai-btn','扫描中…',async()=>{
+    const editor=document.getElementById('deai-editor');
+    const plainText=editor.innerText.trim();
+    if(!plainText)return;
+    const key=localStorage.getItem('wk_api_key'),base=localStorage.getItem('wk_base_url')||'https://api.deepseek.com/v1',model=localStorage.getItem('wk_model')||'deepseek-chat';
+    if(!key){alert('请先配置 API Key');return}
 
-  // temp feedback
-  const badge=document.getElementById('hl-count');badge.textContent='扫描中…';badge.classList.add('visible');
+    const badge=document.getElementById('hl-count');badge.textContent='扫描中…';badge.classList.add('visible');
 
-  try{
-    const res=await fetch(base+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key,'anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model,messages:[{role:'system',content:'你专门识别AI生成文本痕迹。只返回有AI味的句子原文，每行一句，不加编号、不加解释、不加任何其他内容。'},{role:'user',content:`找出以下文本中AI味最明显的句子：\n\n${plainText}`}],max_tokens:800})});
-    const data=await res.json();
-    const sentences=(data.choices?.[0]?.message?.content||'').split('\n').map(s=>s.trim()).filter(Boolean);
+    try{
+      const res=await fetch(base+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key,'anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model,messages:[{role:'system',content:'你专门识别AI生成文本痕迹。只返回有AI味的句子原文，每行一句，不加编号、不加解释、不加任何其他内容。'},{role:'user',content:`找出以下文本中AI味最明显的句子：\n\n${plainText}`}],max_tokens:800})});
+      if(!res.ok){
+        const err=await readApiError(res);
+        badge.textContent=res.status===503?'服务暂不可用':'扫描失败';
+        showInlineError(document.getElementById('deai-output'),'AI 自动扫描失败',formatApiError(res.status,res.statusText,err.detail),err.raw);
+        setTimeout(()=>updateHlCount(),3000);
+        return;
+      }
+      const raw=await res.text();
+      let data;
+      try{data=JSON.parse(raw)}catch(e){showInlineError(document.getElementById('deai-output'),'AI 自动扫描失败','API 返回不是合法 JSON：'+e.message,raw);return}
+      const sentences=(data.choices?.[0]?.message?.content||'').split('\n').map(s=>s.replace(/^\s*[\d一二三四五六七八九十]+[\.、)]?\s*/,'').trim()).filter(Boolean);
 
-    // highlight matching sentences in editor
-    clearAllMarks();
-    sentences.forEach(sent=>{
-      if(!sent)return;
-      highlightTextInEditor(editor,sent);
-    });
-    updateHlCount();
-  }catch(e){badge.textContent='扫描失败';setTimeout(()=>updateHlCount(),2000)}
+      clearAllMarks();
+      let matched=0;
+      sentences.forEach(sent=>{if(highlightTextInEditor(editor,sent))matched++});
+      updateHlCount();
+      if(!matched&&sentences.length){document.getElementById('deai-output').innerHTML='<span class="output-placeholder">扫描完成，但没有定位到可高亮的原文句子。可以手动框选后点「标注选中」。</span>'}
+    }catch(e){
+      badge.textContent='扫描失败';
+      showInlineError(document.getElementById('deai-output'),'AI 自动扫描失败',e.message);
+      setTimeout(()=>updateHlCount(),3000);
+    }
+  });
 }
 
-function highlightTextInEditor(editor,searchText){
-  // Walk text nodes and find + wrap matches
-  function escapeRegex(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
+function normalizeMatchText(text){
+  return (text||'').normalize('NFKC').toLowerCase().replace(/[\s\p{P}\p{S}]/gu,'');
+}
+function diceSimilarity(a,b){
+  if(!a||!b)return 0;
+  if(a.includes(b)||b.includes(a))return Math.min(a.length,b.length)/Math.max(a.length,b.length);
+  const grams=s=>{const m=new Map();for(let i=0;i<s.length-1;i++){const g=s.slice(i,i+2);m.set(g,(m.get(g)||0)+1)}return m};
+  const ga=grams(a),gb=grams(b);let hit=0,total=0;
+  ga.forEach((v,k)=>{total+=v;hit+=Math.min(v,gb.get(k)||0)});
+  gb.forEach(v=>{total+=v});
+  return total?2*hit/total:0;
+}
+function makeHighlightMark(){
+  const mark=document.createElement('mark');
+  mark.title='点击取消高亮';
+  mark.addEventListener('click',function(e){
+    e.stopPropagation();
+    const parent=this.parentNode;
+    while(this.firstChild)parent.insertBefore(this.firstChild,this);
+    parent.removeChild(this);
+    updateHlCount();
+  });
+  return mark;
+}
+function buildEditorMatchIndex(editor){
   const walker=document.createTreeWalker(editor,NodeFilter.SHOW_TEXT,null,false);
-  const nodes=[];let node;
-  while((node=walker.nextNode())){if(!node.parentElement.closest('mark'))nodes.push(node)}
-
-  for(const tn of nodes){
-    const idx=tn.textContent.indexOf(searchText);
-    if(idx===-1)continue;
-    const before=tn.textContent.slice(0,idx);
-    const after=tn.textContent.slice(idx+searchText.length);
-    const mark=document.createElement('mark');
-    mark.title='点击取消高亮';
-    mark.textContent=searchText;
-    mark.addEventListener('click',function(e){
-      e.stopPropagation();
-      const parent=this.parentNode;
-      while(this.firstChild)parent.insertBefore(this.firstChild,this);
-      parent.removeChild(this);
-      updateHlCount();
-    });
-    const parent=tn.parentNode;
-    const beforeNode=document.createTextNode(before);
-    const afterNode=document.createTextNode(after);
-    parent.insertBefore(beforeNode,tn);
-    parent.insertBefore(mark,tn);
-    parent.insertBefore(afterNode,tn);
-    parent.removeChild(tn);
-    break; // one match per sentence is enough
+  const map=[],sentences=[];let source='',sentenceStart=null,lastNormIdx=null,node;
+  const closeSentence=()=>{
+    if(sentenceStart!==null&&lastNormIdx!==null&&lastNormIdx>=sentenceStart){
+      const norm=source.slice(sentenceStart,lastNormIdx+1);
+      if(norm.length>3)sentences.push({start:sentenceStart,end:lastNormIdx,norm});
+    }
+    sentenceStart=null;lastNormIdx=null;
+  };
+  while((node=walker.nextNode())){
+    if(node.parentElement.closest('mark'))continue;
+    for(let i=0;i<node.textContent.length;i++){
+      const ch=node.textContent[i];
+      const norm=normalizeMatchText(ch);
+      if(norm){
+        if(sentenceStart===null)sentenceStart=source.length;
+        source+=norm;
+        map.push({node,offset:i});
+        lastNormIdx=source.length-1;
+      }
+      if(/[。！？!?；;\n]/.test(ch))closeSentence();
+    }
   }
+  closeSentence();
+  return {source,map,sentences};
+}
+function wrapEditorRange(start,end,map){
+  const startPos=map[start],endPos=map[end];
+  if(!startPos||!endPos)return false;
+  const range=document.createRange();
+  range.setStart(startPos.node,startPos.offset);
+  range.setEnd(endPos.node,endPos.offset+1);
+  const mark=makeHighlightMark();
+  try{range.surroundContents(mark)}
+  catch(e){
+    const frag=range.extractContents();
+    mark.appendChild(frag);
+    range.insertNode(mark);
+  }
+  return true;
+}
+function highlightTextInEditor(editor,searchText){
+  const target=normalizeMatchText(searchText);
+  if(target.length<4)return false;
+  const index=buildEditorMatchIndex(editor);
+  let start=index.source.indexOf(target),end=start+target.length-1;
+  if(start<0){
+    let best=null;
+    index.sentences.forEach(s=>{
+      const score=diceSimilarity(s.norm,target);
+      if(!best||score>best.score)best={...s,score};
+    });
+    if(!best||best.score<0.48)return false;
+    start=best.start;end=best.end;
+  }
+  return wrapEditorRange(start,end,index.map);
 }
 
 async function runDeAI(){
-  const editor=document.getElementById('deai-editor');
-  const marks=editor.querySelectorAll('mark');
-  if(!marks.length){alert('请先标注有 AI 味的部分');return}
-  const fullText=editor.innerText.trim();
-  const highlighted=[...marks].map(m=>m.textContent.trim()).filter(Boolean);
-  const style=getSelectedChips('deai-style')[0]||'保留学术腔，更自然';
-  await callAI(
-    '你是学术文本改写助手，擅长将AI生成文字改写得更自然、更像真人写的。',
-    `原文：\n${fullText}\n\n需要重写的句子（共${highlighted.length}处）：\n${highlighted.map((s,i)=>`${i+1}. ${s}`).join('\n')}\n\n只重写上述句子，其余保持不变，风格：${style}。直接输出改后的完整段落，不要解释。`,
-    document.getElementById('deai-output'),'重写中…'
-  );
+  return withButtonBusy('deai-run-btn','重写中…',async()=>{
+    const editor=document.getElementById('deai-editor');
+    const marks=editor.querySelectorAll('mark');
+    if(!marks.length){alert('请先标注有 AI 味的部分');return}
+    const fullText=editor.innerText.trim();
+    const highlighted=[...marks].map(m=>m.textContent.trim()).filter(Boolean);
+    const style=getSelectedChips('deai-style')[0]||'保留学术腔，更自然';
+    await callAI(
+      '你是学术文本改写助手，擅长将AI生成文字改写得更自然、更像真人写的。',
+      `原文：\n${fullText}\n\n需要重写的句子（共${highlighted.length}处）：\n${highlighted.map((s,i)=>`${i+1}. ${s}`).join('\n')}\n\n只重写上述句子，其余保持不变，风格：${style}。直接输出改后的完整段落，不要解释。`,
+      document.getElementById('deai-output'),'重写中…'
+    );
+  });
 }
 
 /* ── 05 学术润色 ── */
 async function runPolish(){
-  const input=document.getElementById('polish-input').value.trim();if(!input)return;
-  const focus=getSelectedChips('polish-focus').join('、')||'逻辑连贯';
-  const disc=document.getElementById('polish-discipline').value.trim();
-  await callAI('你是文科学术写作指导老师，帮助学生提升段落的学术规范性。',`段落（学生自写）：\n${input}\n\n学科：${disc||'通用文科'}\n侧重：${focus}\n\n在保留原意的前提下润色。直接输出润色后段落，不要解释。`,document.getElementById('polish-output'),'润色中…');
+  return withButtonBusy('polish-run-btn','润色中…',async()=>{
+    const input=document.getElementById('polish-input').value.trim();if(!input)return;
+    const focus=getSelectedChips('polish-focus').join('、')||'逻辑连贯';
+    const disc=document.getElementById('polish-discipline').value.trim();
+    await callAI('你是文科学术写作指导老师，帮助学生提升段落的学术规范性。',`段落（学生自写）：\n${input}\n\n学科：${disc||'通用文科'}\n侧重：${focus}\n\n在保留原意的前提下润色。直接输出润色后段落，不要解释。`,document.getElementById('polish-output'),'润色中…');
+  });
+}
+function addCustomPolishFocus(){
+  const text=prompt('添加一个自定义侧重点，例如：概念界定、论证力度、文献衔接');
+  const value=(text||'').trim();
+  if(!value)return;
+  const wrap=document.getElementById('polish-focus');
+  const exists=[...wrap.querySelectorAll('.chip:not(.chip-add)')].some(c=>c.textContent.trim()===value);
+  if(exists)return;
+  const addBtn=wrap.querySelector('.chip-add');
+  const chip=document.createElement('span');
+  chip.className='chip selected';
+  chip.textContent=value;
+  chip.onclick=function(){toggleChip(this)};
+  wrap.insertBefore(chip,addBtn);
 }
 
 /* ── init ── */
 window.addEventListener('DOMContentLoaded',()=>{
-  loadApiConfig();renderRefs();setupAutoGrowTextareas();updateOutlineButtonState();
+  loadApiConfig();renderRefs();setupAutoGrowTextareas();setupPlainTextEditorPaste();updateOutlineButtonState();
   showPanel(localStorage.getItem('wk_api_key')?'lit':'api');
 });
 </script>
